@@ -1,26 +1,57 @@
+# Copy this folder, rename it, then fill .env from .env.example.
+# Prefer POSTGRES_* for new Postgres stacks (backup scripts also accept DB_*).
+
 services:
-  example:
+  app:
     image: user/image:tag
     container_name: example
     restart: unless-stopped
     env_file: .env
-    # environment:
-    #   - TZ=${TZ}
+    environment:
+      - TZ=${TZ}
     ports:
       - ${PORT}:8080
     # healthcheck:
-    #   test: ["CMD", "pg_isready", "-U", "${DB_USER}"]
-    #   interval: 10s
+    #   test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+    #   interval: 30s
     #   timeout: 5s
-    #   retries: 5
+    #   retries: 3
+    #   start_period: 20s
     # volumes:
-      # - data:/opt/example/data
+    #   - data:/opt/example/data
+    # depends_on:
+    #   db:
+    #     condition: service_healthy
     # networks:
     #   - proxy
 
-# volumes:
-#   data:
+  # --- optional Postgres (uncomment and wire depends_on) ---
+  # db:
+  #   image: postgres:16
+  #   container_name: example-db
+  #   restart: unless-stopped
+  #   environment:
+  #     - POSTGRES_USER=${POSTGRES_USER}
+  #     - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+  #     - POSTGRES_DB=${POSTGRES_DB}
+  #     - TZ=${TZ}
+  #   volumes:
+  #     - db_data:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #   # Do not publish 5432 on the host unless required.
+  #   # networks:
+  #   #   - proxy
 
+volumes:
+  # data:
+  # db_data:
+
+# Optional shared network for Cloudflare Tunnel / reverse-proxy backends.
+# Create once: docker network create proxy
 # networks:
 #   proxy:
 #     external: true
