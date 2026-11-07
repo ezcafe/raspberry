@@ -28,19 +28,19 @@
 #
 
 x-db-env: &db_env
-  POSTGRES_USER: ${POSTGRES_USER:-maybe_user}
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-maybe_password}
-  POSTGRES_DB: ${POSTGRES_DB:-maybe_production}
+  POSTGRES_USER: ${POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  POSTGRES_DB: ${POSTGRES_DB}
 
 x-rails-env: &rails_env
   <<: *db_env
-  SECRET_KEY_BASE: ${SECRET_KEY_BASE:-a7523c3d0ae56415046ad8abae168d71074a79534a7062258f8d1d51ac2f76d3c3bc86d86b6b0b307df30d9a6a90a2066a3fa9e67c5e6f374dbd7dd4e0778e13}
-  SELF_HOSTED: "true"
-  RAILS_FORCE_SSL: "false"
-  RAILS_ASSUME_SSL: "false"
-  DB_HOST: db
-  DB_PORT: 5432
-  REDIS_URL: redis://redis:6379/1
+  SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+  SELF_HOSTED: ${SELF_HOSTED}
+  RAILS_FORCE_SSL: ${RAILS_FORCE_SSL}
+  RAILS_ASSUME_SSL: ${RAILS_ASSUME_SSL}
+  DB_HOST: ${DB_HOST}
+  DB_PORT: ${DB_PORT}
+  REDIS_URL: ${REDIS_URL}
 
 services:
   web:
@@ -48,7 +48,7 @@ services:
     volumes:
       - app-storage:/rails/storage
     ports:
-      - 3000:3000
+      - ${PORT}:3000
     restart: unless-stopped
     environment:
       <<: *rails_env
@@ -84,7 +84,7 @@ services:
   redis:
     image: redis:latest
     ports:
-      - 6379:6379
+      - ${REDIS_PUBLISH_PORT}:6379
     restart: unless-stopped
     volumes:
       - redis-data:/data

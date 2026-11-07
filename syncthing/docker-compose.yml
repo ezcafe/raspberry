@@ -3,12 +3,12 @@ services:
     image: syncthing/syncthing
     container_name: syncthing
     hostname: syncthing
-    user: 1000:1000
+    user: "${PUID}:${PGID}"
     restart: unless-stopped
     environment:
       # - PCAP=cap_chown,cap_fowner+ep
-      - PUID=1000
-      - PGID=1000
+      - PUID=${PUID}
+      - PGID=${PGID}
       - TZ=${TZ}
     ports:
       - ${PORT}:8384

@@ -7,7 +7,7 @@ services:
     environment:
       - TZ=${TZ}
       # Tell Dockge where is your stacks directory
-      - DOCKGE_STACKS_DIR=/opt/stacks
+      - DOCKGE_STACKS_DIR=${DOCKGE_STACKS_DIR}
     ports:
       - ${PORT}:5001
     # healthcheck:
