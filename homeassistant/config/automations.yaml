@@ -12,7 +12,7 @@
   - action: script.fake_remote
     metadata: {}
     data:
-      command: living_led_fade
+      command: living_led_on
     enabled: true
   mode: single
 - id: '1752761696247'
@@ -124,13 +124,13 @@
       device_id: 5561896f763afd135a56a644b88edfda
       entity_id: 765da3cb2f65bd02c6b215278917dcd6
       domain: light
-      brightness_pct: 100
+      brightness_pct: 90
       flash: short
     - type: turn_on
       device_id: fc4e9f889a19087de5ff225ea885fdae
       entity_id: 7aaa3933c9b1b13d4a0bbe1fc6e6e064
       domain: light
-      brightness_pct: 100
+      brightness_pct: 90
       flash: short
     else:
     - if:
@@ -143,7 +143,7 @@
         entity_id: e9de90109ba88a47bd0b3e6ad810fcd3
         domain: light
         flash: short
-        brightness_pct: 100
+        brightness_pct: 90
       else:
       - type: turn_on
         device_id: 0f31cd7a08b5f505c7c19f413bc99a79
@@ -330,15 +330,11 @@
   alias: Hallway exits
   description: ''
   triggers:
-  - type: not_occupied
-    device_id: 318d9991c1ff6a8f4d610faff8634e0d
-    entity_id: 3f0a4ee263ed9a8afe5ce30cabdadfe1
-    domain: binary_sensor
+  - device_id: 1b1fb615e29498a4de5ed5821518328b
+    domain: zha
+    type: Leave
+    subtype: sensor
     trigger: device
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 0
   conditions: []
   actions:
   - type: turn_off
@@ -350,48 +346,39 @@
   alias: Hallway enters
   description: ''
   triggers:
-  - type: occupied
-    device_id: 318d9991c1ff6a8f4d610faff8634e0d
-    entity_id: 3f0a4ee263ed9a8afe5ce30cabdadfe1
-    domain: binary_sensor
+  - device_id: 1b1fb615e29498a4de5ed5821518328b
+    domain: zha
+    type: Enter
+    subtype: sensor
     trigger: device
   conditions:
-  - condition: and
-    conditions:
-    - condition: state
-      entity_id: input_boolean.travel_mode
-      state: 'off'
-    - condition: state
-      entity_id: sensor.sonoff_snzb_06p_last_illumination_state_2
-      state: Dark
+  - condition: state
+    entity_id: input_boolean.travel_mode
+    state: 'off'
   actions:
-  - if:
-    - condition: time
-      after: 06:00:00
-      before: '22:15:00'
-      weekday:
-      - mon
-      - tue
-      - wed
-      - thu
-      - fri
-      - sat
-      - sun
-      enabled: true
-    then:
-    - type: turn_on
-      device_id: 8d093e2ab16b2be6897ca478ee32ca69
-      entity_id: 33146d29ed5260e5fb04b6e3fb0d048c
-      domain: light
-      brightness_pct: 80
-      flash: short
-    else:
-    - type: turn_on
-      device_id: 8d093e2ab16b2be6897ca478ee32ca69
-      entity_id: 33146d29ed5260e5fb04b6e3fb0d048c
-      domain: light
-      brightness_pct: 10
-      flash: short
+  - choose:
+    - conditions:
+      - condition: time
+        after: '17:30:00'
+        before: '22:00:00'
+      sequence:
+      - type: turn_on
+        device_id: 8d093e2ab16b2be6897ca478ee32ca69
+        entity_id: 33146d29ed5260e5fb04b6e3fb0d048c
+        domain: light
+        brightness_pct: 90
+        flash: short
+    - conditions:
+      - condition: time
+        after: '22:00:00'
+        before: 06:00:00
+      sequence:
+      - type: turn_on
+        device_id: 8d093e2ab16b2be6897ca478ee32ca69
+        entity_id: 33146d29ed5260e5fb04b6e3fb0d048c
+        domain: light
+        brightness_pct: 10
+        flash: short
   mode: single
 - id: '1753791379013'
   alias: Home enter
@@ -432,36 +419,32 @@
       - fri
       - sat
       - sun
-    - condition: device
-      type: is_off
-      device_id: 3d63ff489da00855639f8ac069919046
-      entity_id: e79bcaae51a233ff813d5067577326d0
-      domain: light
-      enabled: false
     - condition: state
       entity_id: input_boolean.travel_mode
       state: 'off'
     - condition: state
-      entity_id: sensor.sonoff_snzb_06p_last_illumination_state_2
-      state: Dark
+      entity_id: sensor.presence_sensor_in_living_room_last_illumination_state
+      state:
+      - Dark
+      enabled: false
   actions:
-  - type: turn_on
-    device_id: c8581016174b5ec0e0d487ebad60802c
-    entity_id: a1bb69082df5553b7b210436b2870310
-    domain: light
-    brightness_pct: 100
-    enabled: true
+  - action: notify.mobile_app_qs_iphone
+    metadata: {}
+    data:
+      title: 'Hi handsome '
+      message: Chào mừng anh Quang đẹp trai về nhà
   - type: turn_on
     device_id: 3d63ff489da00855639f8ac069919046
     entity_id: e79bcaae51a233ff813d5067577326d0
     domain: light
     flash: short
     brightness_pct: 100
-  - action: notify.mobile_app_qs_iphone
-    metadata: {}
-    data:
-      title: 'Hi handsome '
-      message: Chào mừng anh Quang đẹp trai về nhà
+  - type: turn_on
+    device_id: c8581016174b5ec0e0d487ebad60802c
+    entity_id: a1bb69082df5553b7b210436b2870310
+    domain: light
+    brightness_pct: 100
+    enabled: true
   - delay:
       hours: 0
       minutes: 15
@@ -469,13 +452,13 @@
       milliseconds: 0
     enabled: false
   - type: turn_off
-    device_id: c8581016174b5ec0e0d487ebad60802c
-    entity_id: a1bb69082df5553b7b210436b2870310
+    device_id: 3d63ff489da00855639f8ac069919046
+    entity_id: e79bcaae51a233ff813d5067577326d0
     domain: light
     enabled: false
   - type: turn_off
-    device_id: 3d63ff489da00855639f8ac069919046
-    entity_id: e79bcaae51a233ff813d5067577326d0
+    device_id: c8581016174b5ec0e0d487ebad60802c
+    entity_id: a1bb69082df5553b7b210436b2870310
     domain: light
     enabled: false
   mode: single
@@ -539,8 +522,8 @@
       domain: binary_sensor
     - type: is_open
       condition: device
-      device_id: a0483d3ff30c7cf0ec8adfd5186a34a0
-      entity_id: 854181d053491b3e2aa40c5156f604be
+      device_id: 2652fe55ee4cbcdb4508db75d3d03d97
+      entity_id: f3c0ca8e63a713e857505e0f6f901da0
       domain: binary_sensor
   actions:
   - action: notify.mobile_app_qs_iphone
@@ -721,109 +704,84 @@
     domain: light
   mode: single
 - id: '1753969346480'
-  alias: Living room turn on light
+  alias: Living room enters
   description: ''
   triggers:
   - type: occupied
-    device_id: 8292db52a65454be6e76e84fca883f45
-    entity_id: 34b58f74d701703b4f904ec839168863
+    device_id: 0dea6309244f92f1774388a017f074f8
+    entity_id: 320d471af81c66f12136a0c97f460788
     domain: binary_sensor
     trigger: device
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 0
   conditions:
-  - condition: and
-    conditions:
-    - condition: state
-      entity_id: input_boolean.travel_mode
-      state: 'off'
-    - condition: or
-      conditions:
-      - condition: time
-        after: '18:00:00'
-        before: 06:00:00
-        enabled: false
-      - condition: state
-        entity_id: sensor.presence_sensor_in_living_room_last_illumination_state
-        state:
-        - Dark
-        enabled: true
+  - condition: state
+    entity_id: input_boolean.travel_mode
+    state: 'off'
   actions:
-  - if:
-    - condition: time
-      after: 06:00:00
-      before: '22:00:00'
-      weekday:
-      - mon
-      - tue
-      - wed
-      - thu
-      - fri
-      - sat
-      - sun
-      enabled: true
-    then:
-    - type: turn_on
-      device_id: c8581016174b5ec0e0d487ebad60802c
-      entity_id: a1bb69082df5553b7b210436b2870310
-      domain: light
-      brightness_pct: 80
-      enabled: false
-    - type: turn_on
-      device_id: 3d63ff489da00855639f8ac069919046
-      entity_id: e79bcaae51a233ff813d5067577326d0
-      domain: light
-      flash: short
-      brightness_pct: 80
-    else:
-    - type: turn_on
-      device_id: c8581016174b5ec0e0d487ebad60802c
-      entity_id: a1bb69082df5553b7b210436b2870310
-      domain: light
-      brightness_pct: 10
-      enabled: false
-    - type: turn_on
-      device_id: 3d63ff489da00855639f8ac069919046
-      entity_id: e79bcaae51a233ff813d5067577326d0
-      domain: light
-      flash: short
-      brightness_pct: 10
+  - choose:
+    - conditions:
+      - condition: time
+        after: '17:30:00'
+        before: '22:00:00'
+      sequence:
+      - type: turn_on
+        device_id: 3d63ff489da00855639f8ac069919046
+        entity_id: e79bcaae51a233ff813d5067577326d0
+        domain: light
+        flash: short
+        brightness_pct: 80
+      - type: turn_on
+        device_id: c8581016174b5ec0e0d487ebad60802c
+        entity_id: a1bb69082df5553b7b210436b2870310
+        domain: light
+        brightness_pct: 80
+        enabled: false
+    - conditions:
+      - condition: time
+        after: '22:00:00'
+        before: 06:00:00
+      sequence:
+      - type: turn_on
+        device_id: 3d63ff489da00855639f8ac069919046
+        entity_id: e79bcaae51a233ff813d5067577326d0
+        domain: light
+        flash: short
+        brightness_pct: 10
+      - type: turn_on
+        device_id: c8581016174b5ec0e0d487ebad60802c
+        entity_id: a1bb69082df5553b7b210436b2870310
+        domain: light
+        brightness_pct: 10
+        enabled: false
   mode: single
 - id: '1753969399440'
-  alias: Living room on exits
+  alias: Living room exits
   description: ''
   triggers:
   - type: not_occupied
-    device_id: 8292db52a65454be6e76e84fca883f45
-    entity_id: 34b58f74d701703b4f904ec839168863
+    device_id: 0dea6309244f92f1774388a017f074f8
+    entity_id: 320d471af81c66f12136a0c97f460788
     domain: binary_sensor
     trigger: device
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 10
   conditions:
   - condition: state
     entity_id: input_boolean.travel_mode
     state: 'off'
   actions:
   - type: turn_off
-    device_id: c8581016174b5ec0e0d487ebad60802c
-    entity_id: 319ebd5a59a5582098d0cc3866fcb5f2
-    domain: fan
-    enabled: false
+    device_id: 3d63ff489da00855639f8ac069919046
+    entity_id: e79bcaae51a233ff813d5067577326d0
+    domain: light
+    enabled: true
   - type: turn_off
     device_id: c8581016174b5ec0e0d487ebad60802c
     entity_id: a1bb69082df5553b7b210436b2870310
     domain: light
     enabled: false
   - type: turn_off
-    device_id: 3d63ff489da00855639f8ac069919046
-    entity_id: e79bcaae51a233ff813d5067577326d0
-    domain: light
-    enabled: true
+    device_id: c8581016174b5ec0e0d487ebad60802c
+    entity_id: 319ebd5a59a5582098d0cc3866fcb5f2
+    domain: fan
+    enabled: false
   mode: single
 - id: '1754002910837'
   alias: Bedroom turn on fan
@@ -1335,7 +1293,7 @@
       device_id: 0282b7983ef4c529ff55f0fa6d0e704b
       entity_id: 353ec0a3b2eb93a74db970914b815a14
       domain: light
-      brightness_pct: 100
+      brightness_pct: 90
     else:
     - type: turn_on
       device_id: 0282b7983ef4c529ff55f0fa6d0e704b
@@ -1597,7 +1555,7 @@
       device_id: eede4a63d294ebf8283da5ac1433f4c3
       entity_id: 7c0fcca8be0fc0bb6c87ff0bdd92f774
       domain: light
-      brightness_pct: 100
+      brightness_pct: 90
     else:
     - type: turn_on
       device_id: eede4a63d294ebf8283da5ac1433f4c3
