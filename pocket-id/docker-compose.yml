@@ -1,6 +1,6 @@
 services:
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id
+    image: pocketid/pocket-id:v3
     container_name: pocket-id
     restart: unless-stopped
     env_file: .env
@@ -14,8 +14,10 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    user: "1000:1000"
     volumes:
       - pocket-id:/app/data
+      - pocket-id-cache:/app/cache
     depends_on:
       - db
   db:
@@ -65,5 +67,6 @@ services:
   #   restart: unless-stopped
 volumes:
   pocket-id: null
+  pocket-id-cache: null
   data: null
 networks: {}
