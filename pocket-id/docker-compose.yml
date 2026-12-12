@@ -18,6 +18,7 @@ services:
     volumes:
       - pocket-id:/app/data
       - pocket-id-cache:/app/cache
+      - ./pocket-id-upgrade_linux_arm64.gz:/app/pocket-id-upgrade_linux_amd64.gz:ro
     depends_on:
       - db
   db:
